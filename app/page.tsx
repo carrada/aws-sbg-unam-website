@@ -1,102 +1,112 @@
-import Image from "next/image";
+const highlights = [
+  {
+    title: "Workshops y labs",
+    description:
+      "Sesiones prácticas sobre AWS, arquitectura cloud y herramientas del ecosistema.",
+  },
+  {
+    title: "Proyectos reales",
+    description:
+      "Construimos soluciones con impacto: desde hackathons hasta iniciativas comunitarias.",
+  },
+  {
+    title: "Comunidad UNAM",
+    description:
+      "Red de estudiantes apasionados por la tecnología, el aprendizaje y la colaboración.",
+  },
+];
 
 export default function Home() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
+    <div className="min-h-screen bg-[#0f1419] text-white">
+      <header className="border-b border-white/10 bg-[#232f3e]/80 backdrop-blur">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#ff9900] font-bold text-[#232f3e]">
+              SBG
+            </div>
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#ff9900]">
+                AWS
+              </p>
+              <p className="text-sm text-white/80">Student Builder Group UNAM</p>
+            </div>
+          </div>
           <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            href="mailto:carrada@ciencias.unam.mx"
+            className="rounded-full border border-[#ff9900]/40 px-4 py-2 text-sm font-medium text-[#ff9900] transition hover:bg-[#ff9900] hover:text-[#232f3e]"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
+            Contacto
           </a>
         </div>
+      </header>
+
+      <main>
+        <section className="mx-auto max-w-6xl px-6 py-20 md:py-28">
+          <div className="max-w-3xl">
+            <p className="mb-4 text-sm font-semibold uppercase tracking-[0.25em] text-[#ff9900]">
+              UNAM · Cloud · Community
+            </p>
+            <h1 className="text-4xl font-bold leading-tight md:text-6xl">
+              Construimos el futuro en la nube desde la UNAM
+            </h1>
+            <p className="mt-6 text-lg leading-8 text-white/75 md:text-xl">
+              AWS Student Builder Group UNAM es la comunidad estudiantil donde
+              aprendemos, experimentamos y compartimos conocimiento sobre AWS y
+              desarrollo en la nube.
+            </p>
+            <div className="mt-10 flex flex-wrap gap-4">
+              <a
+                href="#actividades"
+                className="rounded-full bg-[#ff9900] px-6 py-3 text-sm font-semibold text-[#232f3e] transition hover:bg-[#ffb84d]"
+              >
+                Conoce el grupo
+              </a>
+              <a
+                href="https://builder.aws.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full border border-white/20 px-6 py-3 text-sm font-semibold text-white transition hover:border-[#ff9900] hover:text-[#ff9900]"
+              >
+                AWS Builder Center
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section id="actividades" className="border-y border-white/10 bg-[#232f3e]/40">
+          <div className="mx-auto grid max-w-6xl gap-6 px-6 py-16 md:grid-cols-3">
+            {highlights.map((item) => (
+              <article
+                key={item.title}
+                className="rounded-2xl border border-white/10 bg-[#0f1419]/70 p-6"
+              >
+                <h2 className="text-xl font-semibold text-[#ff9900]">
+                  {item.title}
+                </h2>
+                <p className="mt-3 text-sm leading-7 text-white/70">
+                  {item.description}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-6xl px-6 py-16">
+          <div className="rounded-3xl border border-[#ff9900]/30 bg-gradient-to-br from-[#232f3e] to-[#0f1419] p-8 md:p-12">
+            <h2 className="text-3xl font-bold md:text-4xl">
+              Sitio en construcción
+            </h2>
+            <p className="mt-4 max-w-2xl text-base leading-7 text-white/75">
+              Estamos preparando la nueva web del grupo. Muy pronto encontrarás
+              eventos, equipo, recursos y formas de participar.
+            </p>
+          </div>
+        </section>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+
+      <footer className="border-t border-white/10 px-6 py-8 text-center text-sm text-white/50">
+        © {new Date().getFullYear()} AWS Student Builder Group UNAM
       </footer>
     </div>
   );
