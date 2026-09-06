@@ -9,6 +9,14 @@
   font-family: var(--font-amazon-ember), Arial, Helvetica, sans-serif;
 }
 
+.card-nav-container .logo-title,
+.card-nav-container .nav-card,
+.card-nav-container .nav-card-label,
+.card-nav-container .nav-card-link,
+.card-nav-container .card-nav-cta-button {
+  font-family: var(--font-amazon-ember), Arial, Helvetica, sans-serif;
+}
+
 .card-nav {
   display: block;
   height: 60px;
@@ -93,7 +101,7 @@
 }
 
 .logo-title {
-  font-family: var(--font-amazon-ember-display), var(--font-amazon-ember), Arial, sans-serif;
+  font-family: var(--font-amazon-ember), Arial, Helvetica, sans-serif;
   font-size: 0.95rem;
   font-weight: 800;
   letter-spacing: -0.03em;

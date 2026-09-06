@@ -1,67 +1,104 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
-import createGlobe from "cobe";
+import Link from "next/link";
 import { motion } from "motion/react";
 import { IconBrandYoutubeFilled } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
+import {
+  MEETUP_EVENT_URL,
+  YOUTUBE_CHANNEL_URL,
+} from "@/lib/home/constants";
+import {
+  SUMMIT_GALLERY_HOME,
+  SUMMIT_PHOTOS_BASE,
+} from "@/lib/nosotros/assets";
 
-const IMAGE_ROTATIONS = [-8, 6, -4, 10, -6];
+const SUMMIT_PHOTOS = SUMMIT_GALLERY_HOME;
 
+const IMAGE_ROTATIONS = [-6, 4, -3, 5, -4, 3, -5, 4, -3, 6];
+
+/** Seccion bento de la home (#nosotros): eventos, galeria, YouTube y rutas de aprendizaje. */
 export default function FeaturesSectionDemo() {
-  const features = [
+  const features: {
+    title: string;
+    description: string;
+    skeleton: React.ReactNode;
+    className: string;
+    stretchMedia?: boolean;
+    alignMedia?: boolean;
+    centerMedia?: boolean;
+    largeTitle?: boolean;
+    wideDescription?: boolean;
+  }[] = [
     {
-      title: "Track issues effectively",
+      title: "¡No te pierdas nuestra próxima clase!",
       description:
-        "Track and manage your project issues with ease using our intuitive interface.",
-      skeleton: <SkeletonOne />,
+        "Únete en Meetup a talleres, labs y sesiones presenciales con la comunidad SBG en Ciudad Universitaria.",
+      skeleton: <NextClassCard />,
       className:
         "col-span-1 lg:col-span-4 border-b lg:border-r dark:border-neutral-800",
+      centerMedia: true,
+      largeTitle: true,
     },
     {
-      title: "Capture pictures with AI",
+      title: "AWS Summit México 2026",
       description:
-        "Capture stunning photos effortlessly using our advanced AI technology.",
-      skeleton: <SkeletonTwo />,
-      className: "border-b col-span-1 lg:col-span-2 dark:border-neutral-800",
+        "Así vivimos el Summit con builders de UNAM e IPN: aprendizaje, networking y mucha nube.",
+      skeleton: <SummitGallery />,
+      className: "col-span-1 lg:col-span-2 border-b dark:border-neutral-800",
+      alignMedia: true,
     },
     {
-      title: "Watch our AI on YouTube",
+      title: "Sigue nuestro canal",
       description:
-        "Whether its you or Tyler Durden, you can get to know about our product on YouTube",
-      skeleton: <SkeletonThree />,
+        "Charlas, recap de eventos y tips de certificación AWS desde el Student Builder Group UNAM.",
+      skeleton: <YoutubeCard />,
       className:
         "col-span-1 lg:col-span-3 lg:border-r dark:border-neutral-800",
     },
     {
-      title: "Deploy in seconds",
+      title: "Empieza tu ruta en la nube",
       description:
-        "With our blazing fast, state of the art, cutting edge, we are so back cloud servies (read AWS) - you can deploy your model in seconds.",
-      skeleton: <SkeletonFour />,
+        "Explora módulos interactivos, simulacros CLF y recursos curados para avanzar a tu ritmo.",
+      skeleton: <LearnPathCard />,
       className: "col-span-1 lg:col-span-3 border-b lg:border-none",
+      wideDescription: true,
     },
   ];
 
   return (
-    <div className="relative z-20 mx-auto max-w-7xl py-10 lg:py-40">
+    <div className="relative z-20 mx-auto max-w-7xl py-10 lg:py-28">
       <div className="px-8">
-        <h4 className="mx-auto max-w-5xl text-center text-3xl font-medium tracking-tight text-black lg:text-5xl lg:leading-tight dark:text-white">
-          Packed with thousands of features
+        <h4 className="font-display mx-auto max-w-5xl text-center text-3xl font-extrabold tracking-tight text-white lg:text-5xl lg:leading-tight">
+          Somos el AWS Student Builder Group UNAM
         </h4>
 
-        <p className="mx-auto my-4 max-w-2xl text-center text-sm font-normal text-neutral-500 lg:text-base dark:text-neutral-300">
-          From Image generation to video generation, Everything AI has APIs for
-          literally everything. It can even create this website copy for you.
+        <p className="mx-auto my-4 max-w-2xl text-center text-sm font-normal text-white/65 lg:text-base">
+          Comunidad estudiantil liderada por builders que organiza clases,
+          eventos y proyectos para aprender cloud computing y tecnologías AWS.
         </p>
       </div>
 
       <div className="relative">
-        <div className="mt-12 grid grid-cols-1 rounded-md lg:grid-cols-6 xl:border dark:border-neutral-800">
+        <div className="mt-12 grid grid-cols-1 rounded-md lg:grid-cols-6 lg:items-start xl:border dark:border-neutral-800">
           {features.map((feature) => (
             <FeatureCard key={feature.title} className={feature.className}>
-              <FeatureTitle>{feature.title}</FeatureTitle>
-              <FeatureDescription>{feature.description}</FeatureDescription>
-              <div className="h-full w-full">{feature.skeleton}</div>
+              <FeatureTitle large={feature.largeTitle}>{feature.title}</FeatureTitle>
+              <FeatureDescription wide={feature.wideDescription}>
+                {feature.description}
+              </FeatureDescription>
+              <div
+                className={cn(
+                  "w-full",
+                  feature.alignMedia && "mt-4 w-full sm:flex sm:w-auto sm:justify-start",
+                  feature.centerMedia && "mt-4 flex justify-center",
+                  !feature.alignMedia &&
+                    !feature.centerMedia &&
+                    "mt-3 sm:mt-4",
+                )}
+              >
+                {feature.skeleton}
+              </div>
             </FeatureCard>
           ))}
         </div>
@@ -84,21 +121,20 @@ const FeatureCard = ({
   );
 };
 
-const FeatureTitle = ({ children }: { children?: React.ReactNode }) => {
-  return (
-    <p className="mx-auto max-w-5xl text-left text-xl tracking-tight text-black md:text-2xl md:leading-snug dark:text-white">
-      {children}
-    </p>
-  );
-};
-
-const FeatureDescription = ({ children }: { children?: React.ReactNode }) => {
+const FeatureTitle = ({
+  children,
+  large,
+}: {
+  children?: React.ReactNode;
+  large?: boolean;
+}) => {
   return (
     <p
       className={cn(
-        "mx-auto max-w-4xl text-left text-sm md:text-base",
-        "text-center font-normal text-neutral-500 dark:text-neutral-300",
-        "mx-0 my-2 max-w-sm text-left md:text-sm",
+        "max-w-5xl text-left tracking-tight text-white",
+        large
+          ? "font-display text-2xl font-extrabold md:text-3xl lg:text-4xl lg:leading-tight"
+          : "font-display text-xl font-extrabold md:text-2xl md:leading-snug",
       )}
     >
       {children}
@@ -106,181 +142,172 @@ const FeatureDescription = ({ children }: { children?: React.ReactNode }) => {
   );
 };
 
-export const SkeletonOne = () => {
+const FeatureDescription = ({
+  children,
+  wide,
+}: {
+  children?: React.ReactNode;
+  wide?: boolean;
+}) => {
   return (
-    <div className="relative flex h-full gap-10 px-2 py-8">
-      <div className="group mx-auto h-full w-full bg-white p-5 shadow-2xl dark:bg-neutral-900">
-        <div className="flex h-full w-full flex-1 flex-col space-y-2">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1200&auto=format&fit=crop"
-            alt="Cloud infrastructure"
-            width={800}
-            height={800}
-            className="aspect-square h-full w-full rounded-sm object-cover object-left-top"
-          />
-        </div>
-      </div>
-
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 h-60 w-full bg-gradient-to-t from-white via-white to-transparent dark:from-[#151d25] dark:via-[#151d25]" />
-      <div className="pointer-events-none absolute inset-x-0 top-0 z-40 h-60 w-full bg-gradient-to-b from-white via-transparent to-transparent dark:from-[#151d25]" />
-    </div>
+    <p
+      className={cn(
+        "mt-1.5 text-left text-sm leading-snug text-white/70",
+        wide ? "max-w-none pr-0 sm:pr-4" : "max-w-sm",
+      )}
+    >
+      {children}
+    </p>
   );
 };
 
-export const SkeletonThree = () => {
+/** Galería: scroll horizontal en móvil, grid compacto en desktop */
+const GALLERY_CELL =
+  "h-[4.75rem] w-[4.75rem] shrink-0 snap-center sm:h-14 sm:w-14 sm:shrink";
+const PORTADA_BLOCK_H = "h-[13rem] sm:h-[17rem] lg:h-[22rem]";
+
+function NextClassCard() {
   return (
     <a
-      href="https://www.youtube.com/watch?v=RPa3_AD1_Vs"
+      href={MEETUP_EVENT_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className="group/image relative flex h-full gap-10"
+      className={cn(
+        "group relative inline-block w-full max-w-[340px] overflow-hidden rounded-xl border-2 border-[#42b4ff] bg-[#232f3e] transition hover:brightness-110 sm:max-w-[480px] lg:max-w-[580px]",
+        PORTADA_BLOCK_H,
+      )}
     >
-      <div className="group mx-auto h-full w-full bg-transparent dark:bg-transparent">
-        <div className="relative flex h-full w-full flex-1 flex-col space-y-2">
-          <IconBrandYoutubeFilled className="absolute inset-0 z-10 m-auto h-20 w-20 text-red-500" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="https://assets.aceternity.com/fireship.jpg"
-            alt="YouTube preview"
-            width={800}
-            height={800}
-            className="aspect-square h-full w-full rounded-sm object-cover object-center blur-none transition-all duration-200 group-hover/image:blur-md"
-          />
-        </div>
+      <div className="flex h-full items-center justify-center bg-[#151d25] p-3 pb-10 sm:p-4 sm:pb-12">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/portadacertopsavif.avif"
+          alt="Próxima clase AWS SBG UNAM"
+          className="max-h-full max-w-full object-contain transition duration-300 group-hover:scale-[1.02]"
+        />
+      </div>
+      <div className="absolute inset-x-0 bottom-0 bg-[#42b4ff] px-3 py-2 sm:py-2.5">
+        <span className="text-xs font-semibold text-[#232f3e] sm:text-sm">
+          Ver en Meetup →
+        </span>
       </div>
     </a>
   );
-};
+}
 
-export const SkeletonTwo = () => {
-  const images = [
-    "https://images.unsplash.com/photo-1517322048670-4fba75cbbb62?q=80&w=3000&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    "https://images.unsplash.com/photo-1573790387438-4da905039392?q=80&w=3425&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    "https://images.unsplash.com/photo-1555400038-63f5ba517a47?q=80&w=3540&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    "https://images.unsplash.com/photo-1554931670-4ebfabf6e7a9?q=80&w=3387&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    "https://images.unsplash.com/photo-1546484475-7f7bd55792da?q=80&w=2581&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-  ];
+const GALLERY_BORDER_COLORS = [
+  "#42b4ff",
+  "#ff9900",
+  "#03e582",
+  "#ff57ea",
+  "#ad5cff",
+  "#42b4ff",
+  "#ff9900",
+  "#03e582",
+  "#ff57ea",
+  "#ad5cff",
+];
 
+function SummitGallery() {
   const imageVariants = {
-    whileHover: {
-      scale: 1.1,
-      rotate: 0,
-      zIndex: 100,
-    },
-    whileTap: {
-      scale: 1.1,
-      rotate: 0,
-      zIndex: 100,
-    },
+    whileHover: { scale: 1.08, rotate: 0, zIndex: 20 },
+    whileTap: { scale: 1.05, rotate: 0, zIndex: 20 },
   };
 
   return (
-    <div className="relative flex h-full flex-col items-start gap-10 overflow-hidden p-8">
-      <div className="-ml-20 flex flex-row">
-        {images.map((image, idx) => (
-          <motion.div
-            variants={imageVariants}
-            key={`images-first-${idx}`}
-            style={{ rotate: IMAGE_ROTATIONS[idx] }}
-            whileHover="whileHover"
-            whileTap="whileTap"
-            className="mt-4 -mr-4 shrink-0 overflow-hidden rounded-xl border border-neutral-100 bg-white p-1 dark:border-neutral-700 dark:bg-neutral-800"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={image}
-              alt="Gallery preview"
-              width={500}
-              height={500}
-              className="h-20 w-20 shrink-0 rounded-lg object-cover md:h-40 md:w-40"
-            />
-          </motion.div>
-        ))}
-      </div>
-      <div className="flex flex-row">
-        {images.map((image, idx) => (
-          <motion.div
-            key={`images-second-${idx}`}
-            style={{ rotate: IMAGE_ROTATIONS[(idx + 2) % IMAGE_ROTATIONS.length] }}
-            variants={imageVariants}
-            whileHover="whileHover"
-            whileTap="whileTap"
-            className="mt-4 -mr-4 shrink-0 overflow-hidden rounded-xl border border-neutral-100 bg-white p-1 dark:border-neutral-700 dark:bg-neutral-800"
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={image}
-              alt="Gallery preview"
-              width={500}
-              height={500}
-              className="h-20 w-20 shrink-0 rounded-lg object-cover md:h-40 md:w-40"
-            />
-          </motion.div>
-        ))}
-      </div>
-
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-[100] h-full w-20 bg-gradient-to-r from-white to-transparent dark:from-[#151d25]" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-[100] h-full w-20 bg-gradient-to-l from-white to-transparent dark:from-[#151d25]" />
+    <div
+      className={cn(
+        "w-full max-w-full",
+        "flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-2",
+        "[scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden",
+        "sm:grid sm:w-fit sm:snap-none sm:grid-cols-5 sm:gap-1.5 sm:overflow-visible sm:pb-0",
+      )}
+    >
+      {SUMMIT_PHOTOS.map((image, idx) => (
+        <motion.div
+          key={image}
+          variants={imageVariants}
+          style={{
+            rotate: IMAGE_ROTATIONS[idx],
+            borderColor: GALLERY_BORDER_COLORS[idx],
+          }}
+          whileHover="whileHover"
+          whileTap="whileTap"
+          className={cn(
+            "relative overflow-hidden rounded-lg border-2 bg-[#151d25] p-0.5 shadow-sm",
+            GALLERY_CELL,
+          )}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={image}
+            alt={`AWS Summit México 2026 ${idx + 1}`}
+            className="h-full w-full rounded-md object-cover"
+          />
+        </motion.div>
+      ))}
     </div>
   );
-};
+}
 
-export const SkeletonFour = () => {
+function YoutubeCard() {
   return (
-    <div className="relative mt-10 flex h-60 flex-col items-center bg-transparent md:h-60 dark:bg-transparent">
-      <Globe className="absolute -right-10 -bottom-80 md:-right-10 md:-bottom-72" />
+    <a
+      href={YOUTUBE_CHANNEL_URL}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="group relative block overflow-hidden rounded-xl border-2 border-[#ff57ea] bg-[#ff57ea]"
+    >
+      <div className="relative aspect-video bg-[#232f3e]">
+        <IconBrandYoutubeFilled className="absolute inset-0 z-10 m-auto h-16 w-16 text-white transition group-hover:scale-110" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={`${SUMMIT_PHOTOS_BASE}/IMG-20260817-WA0063.jpg`}
+          alt="Canal de YouTube AWS SBG UNAM"
+          className="h-full w-full object-cover transition group-hover:brightness-75"
+        />
+      </div>
+    </a>
+  );
+}
+
+function LearnPathCard() {
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      <Link
+        href="/aprender/cloud-practitioner"
+        className="rounded-xl bg-[#ff9900] p-4 transition hover:brightness-110"
+      >
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#232f3e]/75">
+          Certificación
+        </p>
+        <p className="mt-2 text-sm font-semibold text-[#232f3e]">
+          Ruta Cloud Practitioner
+        </p>
+      </Link>
+      <a
+        href="https://builder.aws.com/connect/space/fe9003b6-662b-30f2-ab89-24f17b77949a/mx-central-unam-1"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="rounded-xl bg-[#03e582] p-4 transition hover:brightness-110"
+      >
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#232f3e]/75">
+          Comunidad
+        </p>
+        <p className="mt-2 text-sm font-semibold text-[#232f3e]">
+          AWS Builder Center
+        </p>
+      </a>
+      <Link
+        href="/nosotros/quienes-somos"
+        className="rounded-xl bg-[#42b4ff] p-4 transition hover:brightness-110 sm:col-span-2"
+      >
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#232f3e]/75">
+          Nosotros
+        </p>
+        <p className="mt-2 text-sm font-semibold text-[#232f3e]">
+          Conoce al equipo y únete a la comunidad en la UNAM
+        </p>
+      </Link>
     </div>
   );
-};
-
-export const Globe = ({ className }: { className?: string }) => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    if (!canvasRef.current) return;
-
-    let phi = 0;
-    let frame = 0;
-
-    const globe = createGlobe(canvasRef.current, {
-      devicePixelRatio: 2,
-      width: 600 * 2,
-      height: 600 * 2,
-      phi: 0,
-      theta: 0,
-      dark: 1,
-      diffuse: 1.2,
-      mapSamples: 4000,
-      mapBrightness: 6,
-      baseColor: [0.3, 0.3, 0.3],
-      markerColor: [0.1, 0.8, 1],
-      glowColor: [1, 1, 1],
-      markers: [
-        { location: [19.4326, -99.1332], size: 0.08 },
-        { location: [37.7595, -122.4367], size: 0.03 },
-      ],
-    });
-
-    const animate = () => {
-      phi += 0.01;
-      globe.update({ phi });
-      frame = requestAnimationFrame(animate);
-    };
-
-    frame = requestAnimationFrame(animate);
-
-    return () => {
-      cancelAnimationFrame(frame);
-      globe.destroy();
-    };
-  }, []);
-
-  return (
-    <canvas
-      ref={canvasRef}
-      style={{ width: 600, height: 600, maxWidth: "100%", aspectRatio: 1 }}
-      className={className}
-    />
-  );
-};
+}

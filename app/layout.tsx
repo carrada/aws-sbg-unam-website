@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import amazonEmber, { amazonEmberDisplay } from "./fonts";
+import amazonEmber, { amazonEmberDuospace, amazonEmberDisplay } from "./fonts";
+import SiteFooter from "@/components/SiteFooter";
 import SiteCardNav from "@/components/SiteCardNav";
 import SiteLoader from "@/components/SiteLoader";
 import "./globals.css";
@@ -30,15 +31,13 @@ export default function RootLayout({
   return (
     <html lang="es" className="dark">
       <body
-        className={`${amazonEmber.variable} ${amazonEmberDisplay.variable} ${amazonEmber.className} antialiased`}
+        className={`${amazonEmber.variable} ${amazonEmberDuospace.variable} ${amazonEmberDisplay.variable} ${amazonEmberDuospace.className} antialiased`}
       >
         <SiteLoader />
         <div className="min-h-screen bg-[#151d25] text-white">
           <SiteCardNav />
           {children}
-          <footer className="border-t border-white/10 px-6 py-8 text-center text-sm text-white/50">
-            © {new Date().getFullYear()} AWS Student Builder Group UNAM
-          </footer>
+          <SiteFooter />
         </div>
       </body>
     </html>

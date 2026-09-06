@@ -1,5 +1,22 @@
 import localFont from "next/font/local";
 
+export const amazonEmberDuospace = localFont({
+  src: [
+    {
+      path: "../fonts/Amazon Ember Duospace.ttf",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../fonts/Amazon Ember Duospace Bold.ttf",
+      weight: "700",
+      style: "normal",
+    },
+  ],
+  variable: "--font-amazon-ember-duospace",
+  display: "swap",
+});
+
 const amazonEmber = localFont({
   src: [
     {

@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# cursor IDE
+.cursor/
+
+# LaTeX build artifacts (docs/)
+docs/*.aux
+docs/*.log
+docs/*.out
+docs/*.toc

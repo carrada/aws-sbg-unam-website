@@ -1,0 +1,546 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{amssymb}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning}
+
+\geometry{margin=2.4cm}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=MidnightBlue,
+  urlcolor=MidnightBlue,
+  pdftitle={AWS SBG UNAM - Semana 1 Backend},
+  pdfauthor={AWS Student Builder Group UNAM}
+}
+
+\definecolor{awsorange}{HTML}{FF9900}
+\definecolor{awsblue}{HTML}{42B4FF}
+\definecolor{awsdark}{HTML}{232F3E}
+\definecolor{awsgreen}{HTML}{03E582}
+\definecolor{deadline}{HTML}{C0392B}
+\definecolor{codebg}{HTML}{F4F6F8}
+\definecolor{donebg}{HTML}{D5F5E3}
+\definecolor{pendingbg}{HTML}{FDEBD0}
+\definecolor{secbg}{HTML}{E8F4FD}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small AWS SBG UNAM --- Semana 1}
+\fancyhead[R]{\small Backend Aprender}
+\fancyfoot[C]{\thepage}
+
+\titleformat{\section}{\large\bfseries\color{awsdark}}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{awsdark}}{\thesubsection}{1em}{}
+
+\newcommand{\taskbox}[2]{%
+  \noindent\fcolorbox{awsdark}{#1}{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{#2}}%
+  \vspace{0.4em}
+}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{1.5cm}
+  {\Huge\bfseries Semana 1 de trabajo\par}
+  \vspace{0.6cm}
+  {\LARGE Plan de tareas backend --- Modulo Aprender\par}
+  \vspace{0.4cm}
+  {\large AWS Student Builder Group UNAM\par}
+  \vspace{1.8cm}
+  \begin{tabular}{@{}rl@{}}
+    \textbf{Inicio:} & Martes 8 de septiembre de 2026 \\
+    \textbf{Entrega maxima:} & \textcolor{deadline}{\textbf{Martes 15 de septiembre de 2026}} \\
+    \textbf{Duracion:} & 7 dias calendario (8 al 15 inclusive) \\
+    \textbf{Documento base:} & \texttt{docs/backend-aprender.pdf} \\
+    \textbf{Rama Git obligatoria:} & \texttt{feature/semana-1-backend-aprender} \\
+  \end{tabular}
+  \vspace{1.2cm}
+  \taskbox{secbg}{
+    \textbf{Regla Git --- obligatoria:}\\[0.3em]
+    Todo el trabajo de Semana 1 (login, DB, progreso, modulo Notion) se desarrolla en una \textbf{rama distinta de \texttt{main}}.\\
+    No commitear backend directamente en \texttt{main}. Al terminar el 15/09, abrir Pull Request hacia \texttt{main}.
+  }
+  \vspace{0.8cm}
+  \taskbox{pendingbg}{
+    \textbf{Dos entregables obligatorios de la semana:}\\[0.3em]
+    1. Login seguro y confiable (solo rutas \texttt{/aprender/*}).\\
+    2. Primer modulo de la Guia Cloud Practitioner (Notion) integrado con progreso guardado en base de datos.
+  }
+  \vfill
+  {\small Este PDF es la hoja de ruta operativa. No sustituye la especificacion tecnica completa.\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------------------
+\section{Resumen de la semana}
+% ---------------------------------------------------------------------------
+
+\subsection{Que se debe entregar el 15 de septiembre}
+
+Al cierre del \textbf{martes 15 de septiembre de 2026} (23:59 hora local del equipo), el proyecto debe cumplir \textbf{ambos} puntos:
+
+\begin{enumerate}
+  \item \textbf{Login seguro y confiable}
+  \begin{itemize}[noitemsep]
+    \item Registro e inicio de sesion con email y contrasena.
+    \item Contrasenas hasheadas con Argon2id en PostgreSQL.
+    \item Sesion en cookie HttpOnly; middleware protege \texttt{/aprender/*}.
+    \item Home y Nosotros siguen accesibles sin cuenta.
+  \end{itemize}
+
+  \item \textbf{Modulo 1 de la Guia Cloud Practitioner (Notion) + datos del usuario}
+  \begin{itemize}[noitemsep]
+    \item Contenido del \textbf{Modulo 1 --- Conceptos de Cloud} tomado de la guia en Notion.
+    \item Tres lecciones publicadas en el sitio: lectura, flashcards y quiz.
+    \item Progreso individual persistido: leccion completada, score del quiz, porcentaje del modulo.
+    \item Al recargar la pagina o volver otro dia, el usuario ve su avance real desde la DB.
+  \end{itemize}
+\end{enumerate}
+
+\subsection{Que queda fuera de Semana 1}
+
+\begin{itemize}[noitemsep]
+  \item Modulos 2, 3 y 4 del curso CLF.
+  \item Simulacro completo de examen (\texttt{/simulacro}).
+  \item OAuth Google/Microsoft (opcional; no bloquea la entrega).
+  \item Panel admin para editar contenido desde Notion en vivo.
+  \item Verificacion de email por correo (deseable, no obligatorio semana 1).
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{Flujo de trabajo en GitHub}
+% ---------------------------------------------------------------------------
+
+\subsection{Regla principal}
+
+\textbf{Toda la implementacion de Semana 1 debe hacerse en una rama separada}, nunca directamente en \texttt{main}. La rama \texttt{main} queda estable para el sitio publico; el backend se integra mediante Pull Request revisado.
+
+\subsection{Rama obligatoria}
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Concepto} & \textbf{Valor} \\
+    \midrule
+    Repositorio & \texttt{github.com/carrada/aws-sbg-unam-website} \\
+    Rama base & \texttt{main} \\
+    Rama de trabajo Semana 1 & \texttt{feature/semana-1-backend-aprender} \\
+    Convencion commits & \texttt{feat:}, \texttt{fix:}, \texttt{chore:}, \texttt{content:} \\
+    Entrega final & Pull Request \texttt{feature/semana-1-backend-aprender} $\rightarrow$ \texttt{main} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Ramas y convenciones Git}
+\end{table}
+
+\subsection{Comandos al iniciar (martes 8 de septiembre)}
+
+\begin{lstlisting}
+git fetch origin
+git checkout main
+git pull origin main
+git checkout -b feature/semana-1-backend-aprender
+git push -u origin feature/semana-1-backend-aprender
+\end{lstlisting}
+
+A partir de aqui, \textbf{cada commit de la semana} va a \texttt{feature/semana-1-backend-aprender}. Push diario recomendado para no perder trabajo.
+
+\subsection{Que no hacer}
+
+\begin{itemize}[noitemsep]
+  \item No trabajar en \texttt{main} local salvo hotfixes urgentes acordados con el equipo.
+  \item No hacer \texttt{git push --force} a \texttt{main}.
+  \item No mezclar en la misma rama cambios de diseno del home o paginas Nosotros no relacionadas con backend.
+  \item No subir \texttt{.env.local}, contrasenas ni \texttt{DATABASE\_URL} al repositorio.
+\end{itemize}
+
+\subsection{Cierre el 15 de septiembre}
+
+\begin{enumerate}[noitemsep]
+  \item \texttt{git push origin feature/semana-1-backend-aprender}
+  \item Abrir PR en GitHub: titulo \emph{``Semana 1: login + modulo 1 CLF + progreso DB''}.
+  \item Describir demo, checklist completado y variables de entorno necesarias en Vercel.
+  \item Solicitar revision antes de merge a \texttt{main}.
+\end{enumerate}
+
+% ---------------------------------------------------------------------------
+\section{Modulo Notion: alcance exacto}
+% ---------------------------------------------------------------------------
+
+La \textbf{Guia Cloud Practitioner} vive en Notion. En Semana 1 se integra \textbf{un solo modulo completo}, mapeado al slug existente \texttt{conceptos-cloud} del repositorio.
+
+\subsection{Lecciones del Modulo 1}
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{@{}clll@{}}
+    \toprule
+    \textbf{Orden} & \textbf{Slug} & \textbf{Tipo} & \textbf{Contenido desde Notion} \\
+    \midrule
+    1 & \texttt{que-es-cloud} & reading & Definicion cloud, on-prem vs cloud, beneficios, ejemplos \\
+    2 & \texttt{modelos-servicio} & flashcards & IaaS, PaaS, SaaS; responsabilidad del cliente \\
+    3 & \texttt{quiz-conceptos} & quiz & Minimo 5 preguntas alineadas al dominio 1 CLF \\
+    \bottomrule
+  \end{tabular}
+  \caption{Modulo 1 --- Conceptos de Cloud (entregable Semana 1)}
+\end{table}
+
+\subsection{Como pasar de Notion al sitio}
+
+\begin{enumerate}[noitemsep]
+  \item \textbf{Exportar o copiar} el texto estructurado del Modulo 1 desde Notion (titulos, parrafos, listas, preguntas).
+  \item \textbf{Normalizar} al contrato TypeScript en \texttt{lib/learn/types.ts}:
+    \begin{itemize}[noitemsep]
+      \item \texttt{ReadingLessonContent} para la lectura.
+      \item \texttt{FlashcardsLessonContent} para tarjetas.
+      \item \texttt{QuizLessonContent} para el quiz (con \texttt{correctOptionId} solo en servidor/DB).
+    \end{itemize}
+  \item \textbf{Persistir contenido} en PostgreSQL (tablas \texttt{course\_modules} y \texttt{lesson\_content}) \textbf{o}, como atajo de Semana 1, en archivos TS generados desde Notion (\texttt{lib/learn/data/modulo-1.ts}) si la migracion a DB de contenido se pospone a Semana 2.\\
+  \textbf{Obligatorio en DB semana 1:} progreso del usuario, no el mock de \texttt{getProgressTotal()}.
+  \item \textbf{Validar} que la UI en \texttt{/aprender/cloud-practitioner/conceptos-cloud/*} renderiza el contenido Notion sin regresiones visuales.
+\end{enumerate}
+
+\subsection{Datos del usuario que deben guardarse}
+
+\begin{table}[h]
+  \centering
+  \small
+  \begin{tabular}{@{}lp{7.5cm}@{}}
+    \toprule
+    \textbf{Dato} & \textbf{Cuando se escribe} \\
+    \midrule
+    Cuenta (\texttt{users}) & Registro \\
+    Session & Login exitoso \\
+    \texttt{lesson\_progress.status} & Usuario abre leccion (\texttt{in\_progress}) o la termina (\texttt{completed}) \\
+    \texttt{lesson\_progress.score} & Tras enviar quiz (servidor calcula) \\
+    \texttt{module\_progress} & Recalculado al completar cada leccion del modulo \\
+    \texttt{quiz\_attempts} & Cada envio del quiz (historial) \\
+    \bottomrule
+  \end{tabular}
+  \caption{Persistencia minima Semana 1}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\section{Login seguro: requisitos detallados}
+% ---------------------------------------------------------------------------
+
+\subsection{Criterios de aceptacion (checklist)}
+
+\begin{longtable}{@{}p{0.6cm}p{5.5cm}p{6.5cm}@{}}
+  \caption{Checklist login --- todos deben estar en verde el 15/09} \\
+  \toprule
+  \textbf{OK} & \textbf{Requisito} & \textbf{Como verificarlo} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{3}{c}{\tablename\ \thetable\ -- continuacion} \\
+  \toprule
+  \textbf{OK} & \textbf{Requisito} & \textbf{Como verificarlo} \\
+  \midrule
+  \endhead
+  $\square$ & Sin login se accede a \texttt{/} y \texttt{/nosotros/*} & Navegar en incognito \\
+  $\square$ & \texttt{/aprender} redirige a \texttt{/login} & Incognito $\rightarrow$ /aprender \\
+  $\square$ & Tras login vuelve a \texttt{callbackUrl} & Login con \texttt{?callbackUrl=/aprender} \\
+  $\square$ & Contrasena nunca en texto plano en DB & Revisar columna \texttt{password\_hash} \\
+  $\square$ & Hash Argon2id (no bcrypt debil ni MD5) & Revisar codigo de registro \\
+  $\square$ & Cookie HttpOnly + Secure + SameSite & DevTools $\rightarrow$ Application \\
+  $\square$ & Rate limit en login (5 intentos / 15 min) & Probar fuerza bruta manual \\
+  $\square$ & Logout invalida session & Cookie desaparece; /aprender redirige \\
+  $\square$ & Validacion Zod en register/login API & Enviar payload invalido $\rightarrow$ 400 \\
+  $\square$ & \texttt{AUTH\_SECRET} solo en env, no en git & Revisar \texttt{.env.example} \\
+  \bottomrule
+\end{longtable}
+
+\subsection{Archivos a crear o modificar}
+
+\begin{lstlisting}
+middleware.ts                    # matcher /aprender/*, /api/learn/*
+app/login/page.tsx               # formulario login
+app/register/page.tsx            # formulario registro
+lib/auth/config.ts               # Auth.js providers
+lib/auth/password.ts             # hash + verify Argon2id
+lib/db/schema.ts                 # users, sessions, progress...
+lib/db/client.ts                 # conexion PostgreSQL
+app/api/auth/[...nextauth]/route.ts
+app/api/auth/register/route.ts   # opcional si registro custom
+.env.example                     # DATABASE_URL, AUTH_SECRET
+\end{lstlisting}
+
+\subsection{Flujo de registro (paso a paso)}
+
+\begin{enumerate}
+  \item Usuario completa formulario: nombre, email, contrasena, confirmacion.
+  \item Cliente envia \texttt{POST /api/auth/register} con body JSON.
+  \item Servidor valida con Zod (email valido, contrasena $\geq$ 12 caracteres).
+  \item Servidor comprueba email unico; si existe, responde 409 sin revelar si el email esta registrado (mensaje generico).
+  \item Servidor genera hash Argon2id y inserta fila en \texttt{users}.
+  \item Redirige a login o inicia session automaticamente (decision del equipo; documentar en README).
+\end{enumerate}
+
+\subsection{Flujo de login (paso a paso)}
+
+\begin{enumerate}
+  \item Usuario en \texttt{/login?callbackUrl=/aprender/cloud-practitioner}.
+  \item Auth.js valida credenciales contra \texttt{users.password\_hash}.
+  \item Crea session en DB y cookie firmada.
+  \item Redirect a \texttt{callbackUrl}.
+  \item \texttt{middleware.ts} deja pasar peticiones a \texttt{/aprender/*}.
+\end{enumerate}
+
+\subsection{Seguridad minima no negociable}
+
+\begin{itemize}[noitemsep]
+  \item HTTPS en produccion (Vercel lo provee).
+  \item Queries siempre filtradas por \texttt{session.user.id} (anti-IDOR).
+  \item Respuestas de quiz: el cliente \textbf{no} decide si acerto; el servidor compara con respuestas en DB o contenido server-only.
+  \item No loguear contrasenas ni tokens en consola ni Sentry.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{Cronograma dia a dia}
+% ---------------------------------------------------------------------------
+
+\textbf{Regla:} cada dia termina con algo demostrable (commit + prueba manual). Si un dia se atrasa, recuperar el sabado 12 o domingo 13; \textbf{no mover la fecha limite}.
+
+\subsection{Martes 8 de septiembre --- Setup e infraestructura}
+
+\taskbox{donebg}{
+\textbf{Objetivo del dia:} entorno backend funcionando en local y staging.\\[0.2em]
+\textbf{Tareas:}
+\begin{itemize}[noitemsep]
+  \item Crear rama \texttt{feature/semana-1-backend-aprender} desde \texttt{main} y publicarla en GitHub.
+  \item Crear proyecto PostgreSQL (Neon/Supabase) y copiar \texttt{DATABASE\_URL}.
+  \item Instalar dependencias: \texttt{auth.js}, \texttt{drizzle-orm} (o Prisma), \texttt{@node-rs/argon2}, \texttt{zod}.
+  \item Definir schema inicial: \texttt{users}, \texttt{sessions}, \texttt{accounts} (Auth.js).
+  \item Ejecutar primera migracion; verificar tablas en consola SQL.
+  \item Configurar \texttt{.env.local} y documentar \texttt{.env.example}.
+  \item Commit: \emph{``chore: db schema and auth dependencies''}.
+\end{itemize}
+\textbf{Entregable del dia:} migracion aplicada + conexion probada con script \texttt{db:ping}.
+}
+
+\subsection{Miercoles 9 de septiembre --- Auth.js y paginas login}
+
+\taskbox{pendingbg}{
+\textbf{Objetivo del dia:} registro y login end-to-end en local.\\[0.2em]
+\textbf{Tareas:}
+\begin{itemize}[noitemsep]
+  \item Configurar Auth.js con provider Credentials + adaptador Drizzle/Prisma.
+  \item Implementar \texttt{lib/auth/password.ts} (hash/verify Argon2id).
+  \item Crear \texttt{/register} y \texttt{/login} con estilos solidos del sitio (\texttt{lib/ui/styles.ts}).
+  \item API registro con validacion Zod.
+  \item Probar: crear usuario, login, ver session en cookie.
+  \item Commit: \emph{``feat: register and login with Auth.js''}.
+\end{itemize}
+\textbf{Entregable del dia:} video o captura de registro + login exitoso.
+}
+
+\subsection{Jueves 10 de septiembre --- Middleware y proteccion Aprender}
+
+\taskbox{pendingbg}{
+\textbf{Objetivo del dia:} solo Aprender exige login.\\[0.2em]
+\textbf{Tareas:}
+\begin{itemize}[noitemsep]
+  \item Crear \texttt{middleware.ts} con matcher \texttt{/aprender/:path*} y \texttt{/api/learn/:path*}.
+  \item Redirect a \texttt{/login?callbackUrl=...} si no hay session.
+  \item Verificar que \texttt{/}, \texttt{/nosotros/*} no pasan por auth.
+  \item Implementar logout visible (menu o pagina Aprender).
+  \item Rate limit basico en ruta de credenciales (Upstash o contador en memoria solo dev).
+  \item Commit: \emph{``feat: protect /aprender routes with middleware''}.
+\end{itemize}
+\textbf{Entregable del dia:} incognito en /aprender $\rightarrow$ login $\rightarrow$ vuelta al curso.
+}
+
+\subsection{Viernes 11 de septiembre --- Schema progreso + API}
+
+\taskbox{pendingbg}{
+\textbf{Objetivo del dia:} tablas y endpoints de progreso.\\[0.2em]
+\textbf{Tareas:}
+\begin{itemize}[noitemsep]
+  \item Migracion: \texttt{lesson\_progress}, \texttt{module\_progress}, \texttt{quiz\_attempts}.
+  \item Crear \texttt{lib/learn/progress-repository.ts} (interfaz + impl DB).
+  \item \texttt{GET /api/learn/progress} --- resumen del usuario autenticado.
+  \item \texttt{PATCH /api/learn/lessons/[module]/[lesson]} --- marcar progreso.
+  \item \texttt{POST /api/learn/quiz/[module]/[lesson]} --- validar respuestas y guardar score.
+  \item Tests manuales con curl o Thunder Client + usuario de prueba.
+  \item Commit: \emph{``feat: progress API and ProgressRepository''}.
+\end{itemize}
+\textbf{Entregable del dia:} filas visibles en DB al completar una leccion fake.
+}
+
+\subsection{Sabado 12 de septiembre --- Contenido Modulo 1 desde Notion}
+
+\taskbox{pendingbg}{
+\textbf{Objetivo del dia:} contenido real del Modulo 1 en el sitio.\\[0.2em]
+\textbf{Tareas:}
+\begin{itemize}[noitemsep]
+  \item Extraer texto del Modulo 1 de la Guia Notion (responsable contenido del club).
+  \item Convertir a estructura \texttt{LessonContent} (reading + flashcards + quiz $\geq$ 5 preguntas).
+  \item Reemplazar o complementar mock en \texttt{mock-course.ts} / nuevo \texttt{data/modulo-1-notion.ts}.
+  \item Revisar ortografia, dominio CLF-C02 y tiempos \texttt{durationMin}.
+  \item Publicar lecciones en rutas existentes bajo \texttt{conceptos-cloud/}.
+  \item Commit: \emph{``content: modulo 1 Cloud Practitioner from Notion guide''}.
+\end{itemize}
+\textbf{Entregable del dia:} las 3 lecciones legibles con contenido Notion, aunque progreso aun no se vea en UI.
+}
+
+\subsection{Domingo 13 de septiembre --- Integracion UI progreso}
+
+\taskbox{pendingbg}{
+\textbf{Objetivo del dia:} el usuario ve su avance guardado.\\[0.2em]
+\textbf{Tareas:}
+\begin{itemize}[noitemsep]
+  \item Conectar \texttt{ModuleRoadmapCard} y paginas de modulo a \texttt{progressRepository}.
+  \item Sustituir \texttt{getProgressTotal()} mock por datos reales del usuario logueado.
+  \item Al terminar lectura: boton ``Marcar completada'' $\rightarrow$ PATCH API.
+  \item Quiz y flashcards: al finalizar, POST API y mostrar score.
+  \item Recargar pagina: progreso persiste (prueba con segundo navegador/usuario).
+  \item Commit: \emph{``feat: wire UI to persisted progress''}.
+\end{itemize}
+\textbf{Entregable del dia:} demo de usuario A vs usuario B con progresos distintos.
+}
+
+\subsection{Lunes 14 de septiembre --- QA, seguridad y deploy}
+
+\taskbox{pendingbg}{
+\textbf{Objetivo del dia:} staging estable en Vercel.\\[0.2em]
+\textbf{Tareas:}
+\begin{itemize}[noitemsep]
+  \item Configurar env vars en Vercel (\texttt{DATABASE\_URL}, \texttt{AUTH\_SECRET}, \texttt{AUTH\_URL}).
+  \item Ejecutar checklist de seguridad (seccion 3.1).
+  \item \texttt{npm run build} sin errores.
+  \item Probar flujo completo en URL de preview.
+  \item Corregir bugs criticos; documentar known issues menores.
+  \item Commit: \emph{``chore: deploy week-1 backend to staging''}.
+\end{itemize}
+\textbf{Entregable del dia:} URL de preview compartida con el equipo.
+}
+
+\subsection{Martes 15 de septiembre --- Entrega final Semana 1}
+
+\taskbox{pendingbg}{
+\textbf{Objetivo del dia:} cierre y handoff antes de las 23:59.\\[0.2em]
+\textbf{Tareas:}
+\begin{itemize}[noitemsep]
+  \item Repetir demo script (abajo) en produccion o staging definitivo.
+  \item Completar checklist de entrega (seccion 6).
+  \item Actualizar \texttt{README.md} con instrucciones de env y primer usuario admin de prueba.
+  \item Tag opcional: \texttt{v0.2.0-week1-backend}.
+  \item Mensaje al equipo: entregables OK + pendientes Semana 2.
+\end{itemize}
+\textbf{Entregable del dia:} Semana 1 cerrada segun criterios de aceptacion.
+}
+
+% ---------------------------------------------------------------------------
+\section{Script de demo para la entrega (15/09)}
+% ---------------------------------------------------------------------------
+
+Ejecutar en vivo o grabar video de $\leq$ 5 minutos:
+
+\begin{enumerate}
+  \item Abrir sitio en incognito $\rightarrow$ navegar Home y Nosotros \textbf{sin} login.
+  \item Clic en Aprender $\rightarrow$ redirect a login.
+  \item Registrar usuario nuevo \texttt{test.semana1@ejemplo.com}.
+  \item Entrar a \texttt{/aprender/cloud-practitioner/conceptos-cloud/que-es-cloud}.
+  \item Marcar lectura completada $\rightarrow$ barra de modulo sube.
+  \item Completar flashcards \texttt{modelos-servicio}.
+  \item Hacer quiz \texttt{quiz-conceptos} $\rightarrow$ ver score y explicaciones.
+  \item Cerrar navegador, reabrir, login $\rightarrow$ progreso intacto.
+  \item Segundo usuario en otro incognito $\rightarrow$ progreso en 0\% (aislamiento).
+  \item Mostrar filas en PostgreSQL (\texttt{lesson\_progress}, \texttt{quiz\_attempts}).
+\end{enumerate}
+
+% ---------------------------------------------------------------------------
+\section{Checklist final de entrega}
+% ---------------------------------------------------------------------------
+
+\begin{longtable}{@{}p{0.6cm}p{11.5cm}@{}}
+  \caption{Entrega Semana 1 --- marcar antes del 15/09 23:59} \\
+  \toprule
+  $\square$ & \textbf{Login} funcional con Argon2id y session segura \\
+  \midrule
+  $\square$ & \textbf{Middleware} protege solo \texttt{/aprender/*} \\
+  \midrule
+  $\square$ & \textbf{Modulo 1 Notion} publicado (3 lecciones) \\
+  \midrule
+  $\square$ & \textbf{Progreso} persistido por usuario en PostgreSQL \\
+  \midrule
+  $\square$ & \textbf{Quiz} validado en servidor; intentos guardados \\
+  \midrule
+  $\square$ & \textbf{Build} produccion OK \\
+  \midrule
+  $\square$ & \textbf{Deploy} staging/produccion con env configurado \\
+  \midrule
+  $\square$ & \textbf{README} actualizado (setup local + env) \\
+  \midrule
+  $\square$ & \textbf{Rama} \texttt{feature/semana-1-backend-aprender} en GitHub con todo el codigo \\
+  \midrule
+  $\square$ & \textbf{Pull Request} abierto hacia \texttt{main} (merge pendiente de revision) \\
+  \midrule
+  $\square$ & \textbf{Demo} grabada o presentada al equipo \\
+  \bottomrule
+\end{longtable}
+
+% ---------------------------------------------------------------------------
+\section{Riesgos y mitigacion}
+% ---------------------------------------------------------------------------
+
+\begin{table}[h]
+  \centering
+  \small
+  \begin{tabular}{@{}lp{5cm}p{4.5cm}@{}}
+    \toprule
+    \textbf{Riesgo} & \textbf{Impacto} & \textbf{Mitigacion} \\
+    \midrule
+    Contenido Notion no listo el viernes & Modulo vacio & Pedir borrador el miercoles; usar mock temporal solo texto \\
+    Auth.js + Next 15 incompatibilidad & Retraso 1--2 dias & Seguir docs oficiales Auth.js v5; fijar versiones en package.json \\
+    DB sin conexion en Vercel & No hay deploy & Probar preview el jueves, no el domingo \\
+    Progreso solo en cliente & Entrega invalida & Code review: prohibido \texttt{localStorage} para progreso \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+% ---------------------------------------------------------------------------
+\section{Semana 2 (preview, no obligatoria el 15)}
+% ---------------------------------------------------------------------------
+
+Para contexto, lo que sigue despues de Semana 1:
+
+\begin{itemize}[noitemsep]
+  \item Modulo 2 --- Seguridad e IAM (Notion) + mismo pipeline de progreso.
+  \item Sincronizacion automatica Notion $\rightarrow$ DB (script o API Notion).
+  \item Simulacro CLF con \texttt{exam\_attempts}.
+  \item OAuth y verificacion de email.
+\end{itemize}
+
+\vfill
+\begin{center}
+  \small
+  \textbf{Semana 1 de trabajo} --- Inicio martes 8 sep 2026 --- Entrega maxima martes 15 sep 2026\\[0.3em]
+  AWS Student Builder Group UNAM
+\end{center}
+
+\end{document}

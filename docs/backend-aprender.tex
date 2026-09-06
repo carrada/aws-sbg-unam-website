@@ -1,0 +1,540 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, backgrounds}
+
+\geometry{margin=2.5cm}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=MidnightBlue,
+  urlcolor=MidnightBlue,
+  pdftitle={AWS SBG UNAM - Backend Aprender},
+  pdfauthor={AWS Student Builder Group UNAM}
+}
+
+\definecolor{awsorange}{HTML}{FF9900}
+\definecolor{awsblue}{HTML}{42B4FF}
+\definecolor{awsdark}{HTML}{232F3E}
+\definecolor{awsgreen}{HTML}{03E582}
+\definecolor{codebg}{HTML}{F4F6F8}
+\definecolor{secbg}{HTML}{E8F4FD}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  language=SQL
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small AWS SBG UNAM}
+\fancyhead[R]{\small Backend --- Modulo Aprender}
+\fancyfoot[C]{\thepage}
+
+\titleformat{\section}{\large\bfseries\color{awsdark}}{\thesection}{1em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{awsdark}}{\thesubsection}{1em}{}
+
+\begin{document}
+
+\begin{titlepage}
+  \centering
+  \vspace*{2cm}
+  {\Huge\bfseries AWS Student Builder Group UNAM\par}
+  \vspace{0.8cm}
+  {\LARGE Diseno del backend\par}
+  \vspace{0.5cm}
+  {\large Autenticacion, base de datos y progreso individual\par}
+  \vspace{2cm}
+  \begin{tabular}{rl}
+    \textbf{Alcance:} & Rutas \texttt{/aprender/*} \\
+    \textbf{Resto del sitio:} & Publico, sin login \\
+    \textbf{Stack propuesto:} & Next.js API + PostgreSQL + Auth.js \\
+    \textbf{Estado actual:} & Mock local (\texttt{courseRepository}) \\
+  \end{tabular}
+  \vfill
+  {\small Documento de arquitectura --- no describe codigo implementado aun.\par}
+  {\small Complementa \texttt{docs/ARCHITECTURE.md} y \texttt{docs/SOLID.md}.\par}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ---------------------------------------------------------------------------
+\section{Objetivo y alcance}
+% ---------------------------------------------------------------------------
+
+Este documento define \textbf{como debe implementarse el backend} del sitio AWS SBG UNAM para:
+
+\begin{enumerate}[noitemsep]
+  \item Permitir \textbf{login individual} por usuario (email + contrasena u OAuth).
+  \item Guardar credenciales y datos personales en una \textbf{base de datos relacional} de forma segura.
+  \item Persistir el \textbf{progreso por modulo y leccion} de cada usuario.
+  \item Exigir autenticacion \textbf{unicamente al entrar a Aprender} (\texttt{/aprender} y subrutas).
+\end{enumerate}
+
+\subsection{Rutas publicas vs protegidas}
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    \textbf{Ruta} & \textbf{Autenticacion} \\
+    \midrule
+    \texttt{/}, \texttt{/nosotros/*} & No requerida \\
+    \texttt{/aprender} & Requerida (redirect a login) \\
+    \texttt{/aprender/cloud-practitioner/*} & Requerida \\
+    \texttt{/api/auth/*} & Endpoints de Auth.js \\
+    \texttt{/api/learn/*} & Requerida (session valida) \\
+    \bottomrule
+  \end{tabular}
+  \caption{Politica de acceso por ruta}
+\end{table}
+
+El home, paginas Nosotros, navegacion y footer siguen siendo \textbf{100\% publicos}. Un visitante puede explorar la comunidad sin cuenta; solo al pulsar \emph{Aprender} o entrar a \texttt{/aprender} se le pide iniciar sesion o registrarse.
+
+% ---------------------------------------------------------------------------
+\section{Vision general de arquitectura}
+% ---------------------------------------------------------------------------
+
+\begin{center}
+\begin{tikzpicture}[
+  node distance=0.7cm,
+  box/.style={rectangle, draw=awsdark, thick, minimum height=0.85cm, align=center, fill=white, font=\small},
+  pub/.style={box, fill=awsgreen!15},
+  prot/.style={box, fill=awsblue!15},
+  db/.style={cylinder, draw=awsdark, thick, shape border rotate=90, aspect=0.25, minimum height=1.2cm, minimum width=2.2cm, align=center, fill=codebg, font=\small},
+  arr/.style={-{Stealth[length=2mm]}, thick}
+]
+  \node[pub] (home) {Home / Nosotros\\(publico)};
+  \node[prot, right=1.8cm of home] (learn) {/aprender/*\\(protegido)};
+  \node[box, below=1.2cm of learn, minimum width=3.5cm] (mw) {middleware.ts\\verifica session};
+  \node[box, below=of mw, minimum width=3.5cm] (auth) {Auth.js\\login / registro};
+  \node[db, below=of auth] (pg) {PostgreSQL};
+  \node[box, left=1.5cm of pg, minimum width=3cm] (api) {API /api/learn\\progreso CRUD};
+  \node[box, above=of api, minimum width=3cm] (repo) {ProgressRepository\\+ courseRepository API};
+
+  \draw[arr] (home) -- node[above, font=\scriptsize]{sin auth} (learn);
+  \draw[arr] (learn) -- (mw);
+  \draw[arr] (mw) -- node[right, font=\scriptsize]{sin session} (auth);
+  \draw[arr] (auth) -- (pg);
+  \draw[arr] (learn) -- (repo);
+  \draw[arr] (repo) -- (api);
+  \draw[arr] (api) -- (pg);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Principio de separacion}
+
+El codigo actual ya separa contenido del curso (\texttt{CourseRepository}) del progreso mock (\texttt{getProgressTotal}). En produccion:
+
+\begin{itemize}[noitemsep]
+  \item \textbf{CourseRepository} --- contenido estatico o CMS (modulos, lecciones, examen). Puede seguir siendo mock o API de solo lectura.
+  \item \textbf{ProgressRepository} (nuevo) --- lectura/escritura del avance del \texttt{userId} autenticado.
+  \item \textbf{Auth} --- gestion de identidad; no mezclar con \texttt{CourseRepository} (ISP en \texttt{docs/SOLID.md}).
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{Stack tecnologico recomendado}
+% ---------------------------------------------------------------------------
+
+\begin{table}[h]
+  \centering
+  \small
+  \begin{tabular}{@{}llp{5.5cm}@{}}
+    \toprule
+    \textbf{Capa} & \textbf{Tecnologia} & \textbf{Motivo} \\
+    \midrule
+    Runtime & Next.js 15 App Router & Mismo repo; Route Handlers + Middleware \\
+    Auth & Auth.js v5 (NextAuth) & Sessions, OAuth, adaptador DB \\
+    ORM & Drizzle ORM o Prisma & Migraciones, tipos TS, SQL seguro \\
+    Base de datos & PostgreSQL 16+ & ACID, JSONB, hosting en Neon/Supabase/RDS \\
+    Hash contrasena & Argon2id (via @node-rs/argon2) & OWASP 2024; mejor que MD5/SHA \\
+    Validacion & Zod & Schemas en API y formularios \\
+    Rate limit & Upstash Redis o Vercel KV & Anti fuerza bruta en login \\
+    \bottomrule
+  \end{tabular}
+  \caption{Stack backend propuesto}
+\end{table}
+
+\subsection{Variables de entorno}
+
+\begin{lstlisting}[language=]
+DATABASE_URL=postgresql://...
+AUTH_SECRET=<32+ bytes aleatorios>
+AUTH_URL=https://tu-dominio.vercel.app
+# Opcional OAuth:
+AUTH_GOOGLE_ID=...
+AUTH_GOOGLE_SECRET=...
+\end{lstlisting}
+
+\texttt{AUTH\_SECRET} firma cookies de session. Nunca commitear en el repositorio; usar Vercel Environment Variables.
+
+% ---------------------------------------------------------------------------
+\section{Autenticacion de usuarios}
+% ---------------------------------------------------------------------------
+
+\subsection{Flujo: login solo al entrar a Aprender}
+
+\begin{enumerate}
+  \item Usuario navega libremente por \texttt{/} y \texttt{/nosotros/*}.
+  \item Clic en \emph{Aprender} o visita directa a \texttt{/aprender}.
+  \item \texttt{middleware.ts} comprueba cookie de session (\texttt{authjs.session-token} o equivalente).
+  \item Si no hay session valida: \texttt{redirect(/login?callbackUrl=/aprender)}.
+  \item Tras login exitoso: redirect a \texttt{callbackUrl} y acceso completo a Aprender.
+\end{enumerate}
+
+\subsection{Registro e inicio de sesion}
+
+\textbf{Email + contrasena} (minimo viable):
+
+\begin{itemize}[noitemsep]
+  \item Registro: email unico, nombre display, contrasena con politica (min.\ 12 caracteres, complejidad razonable).
+  \item Contrasena \textbf{nunca} se almacena en texto plano.
+  \item Hash con \textbf{Argon2id}: memoria 64\,MB, iteraciones 3, paralelismo 4 (ajustar segun servidor).
+  \item Verificacion de email opcional pero recomendada (token de un solo uso, expira en 24\,h).
+\end{itemize}
+
+\textbf{OAuth opcional} (Google / Microsoft): util para estudiantes UNAM con cuenta institucional. Auth.js unifica ambos proveedores en la misma tabla \texttt{users}.
+
+\subsection{Sesiones seguras}
+
+\begin{itemize}[noitemsep]
+  \item Cookie \texttt{HttpOnly}, \texttt{Secure}, \texttt{SameSite=Lax}.
+  \item Session almacenada en DB (tabla \texttt{sessions}) o JWT firmado con rotacion corta (7--30 dias).
+  \item Cierre de sesion invalida el registro en DB.
+  \item No guardar datos sensibles en \texttt{localStorage}.
+\end{itemize}
+
+\subsection{Middleware de Next.js (ejemplo conceptual)}
+
+\begin{lstlisting}[language=]
+// middleware.ts
+export const config = { matcher: ["/aprender/:path*", "/api/learn/:path*"] };
+
+export async function middleware(request) {
+  const session = await auth();
+  if (!session?.user) {
+    const login = new URL("/login", request.url);
+    login.searchParams.set("callbackUrl", request.nextUrl.pathname);
+    return NextResponse.redirect(login);
+  }
+  return NextResponse.next();
+}
+\end{lstlisting}
+
+La pagina \texttt{/login} vive \textbf{fuera} de \texttt{/aprender} para que sea accesible sin session previa.
+
+% ---------------------------------------------------------------------------
+\section{Modelo de datos (PostgreSQL)}
+% ---------------------------------------------------------------------------
+
+\subsection{Diagrama entidad-relacion}
+
+\begin{center}
+\begin{tikzpicture}[
+  entity/.style={rectangle, draw=awsdark, thick, minimum width=2.8cm, minimum height=1cm, align=center, fill=white, font=\scriptsize}
+]
+  \node[entity] (u) {users\\id, email, name\\password\_hash};
+  \node[entity, right=1.2cm of u] (s) {sessions\\user\_id, token\\expires\_at};
+  \node[entity, below=1.2cm of u] (lp) {lesson\_progress\\user\_id, lesson\_slug\\status, score};
+  \node[entity, right=1.2cm of lp] (mp) {module\_progress\\user\_id, module\_slug\\completed\_count};
+  \node[entity, below=1.2cm of lp] (qa) {quiz\_attempts\\user\_id, lesson\_slug\\answers JSONB};
+  \node[entity, right=1.2cm of qa] (ea) {exam\_attempts\\user\_id, score\\passed, finished\_at};
+
+  \draw[-Stealth] (u) -- (s);
+  \draw[-Stealth] (u) -- (lp);
+  \draw[-Stealth] (u) -- (mp);
+  \draw[-Stealth] (u) -- (qa);
+  \draw[-Stealth] (u) -- (ea);
+\end{tikzpicture}
+\end{center}
+
+\subsection{Tabla \texttt{users}}
+
+\begin{lstlisting}
+CREATE TABLE users (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email         VARCHAR(255) NOT NULL UNIQUE,
+  email_verified TIMESTAMPTZ,
+  name          VARCHAR(120) NOT NULL,
+  password_hash VARCHAR(255),  -- NULL si solo OAuth
+  image         TEXT,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_users_email ON users(email);
+\end{lstlisting}
+
+\subsection{Tablas de progreso}
+
+\begin{lstlisting}
+CREATE TYPE lesson_status AS ENUM (
+  'not_started', 'in_progress', 'completed'
+);
+
+CREATE TABLE lesson_progress (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id       UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  course_slug   VARCHAR(64) NOT NULL DEFAULT 'cloud-practitioner',
+  module_slug   VARCHAR(64) NOT NULL,
+  lesson_slug   VARCHAR(64) NOT NULL,
+  status        lesson_status NOT NULL DEFAULT 'not_started',
+  score         SMALLINT,           -- quiz: 0-100
+  completed_at  TIMESTAMPTZ,
+  updated_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id, course_slug, module_slug, lesson_slug)
+);
+
+CREATE TABLE module_progress (
+  user_id           UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  course_slug       VARCHAR(64) NOT NULL,
+  module_slug       VARCHAR(64) NOT NULL,
+  lessons_completed INT NOT NULL DEFAULT 0,
+  lessons_total     INT NOT NULL,
+  percent           SMALLINT GENERATED ALWAYS AS (
+    CASE WHEN lessons_total > 0
+      THEN (lessons_completed * 100 / lessons_total)
+      ELSE 0 END
+  ) STORED,
+  updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (user_id, course_slug, module_slug)
+);
+\end{lstlisting}
+
+\subsection{Intentos de quiz y simulacro}
+
+\begin{lstlisting}
+CREATE TABLE quiz_attempts (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id       UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  lesson_slug   VARCHAR(64) NOT NULL,
+  module_slug   VARCHAR(64) NOT NULL,
+  answers       JSONB NOT NULL,    -- { questionId: optionId }
+  score         SMALLINT NOT NULL,
+  passed        BOOLEAN NOT NULL,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE exam_attempts (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id       UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  course_slug   VARCHAR(64) NOT NULL,
+  score         SMALLINT NOT NULL,
+  passed        BOOLEAN NOT NULL,
+  duration_sec  INT NOT NULL,
+  answers       JSONB NOT NULL,
+  started_at    TIMESTAMPTZ NOT NULL,
+  finished_at   TIMESTAMPTZ NOT NULL
+);
+\end{lstlisting}
+
+Las respuestas correctas del examen \textbf{no} deben enviarse al cliente hasta finalizar; el servidor valida contra el contenido del curso.
+
+% ---------------------------------------------------------------------------
+\section{API REST propuesta}
+% ---------------------------------------------------------------------------
+
+\begin{longtable}{@{}llp{5.5cm}@{}}
+  \caption{Endpoints del backend Aprender} \\
+  \toprule
+  \textbf{Metodo} & \textbf{Ruta} & \textbf{Descripcion} \\
+  \midrule
+  \endfirsthead
+  \multicolumn{3}{c}{\tablename\ \thetable\ -- continuacion} \\
+  \toprule
+  \textbf{Metodo} & \textbf{Ruta} & \textbf{Descripcion} \\
+  \midrule
+  \endhead
+  POST & \texttt{/api/auth/register} & Crear cuenta (email, password, name) \\
+  * & \texttt{/api/auth/[...nextauth]} & Auth.js: login, logout, OAuth \\
+  GET & \texttt{/api/learn/progress} & Progreso global del usuario autenticado \\
+  GET & \texttt{/api/learn/progress/[module]} & Progreso de un modulo \\
+  PATCH & \texttt{/api/learn/lessons/[module]/[lesson]} & Marcar leccion completada / score \\
+  POST & \texttt{/api/learn/quiz/[module]/[lesson]} & Enviar respuestas quiz; servidor calcula score \\
+  POST & \texttt{/api/learn/exam} & Iniciar o enviar simulacro CLF \\
+  GET & \texttt{/api/learn/exam/history} & Historial de intentos del usuario \\
+  \bottomrule
+\end{longtable}
+
+\subsection{Contrato \texttt{ProgressRepository} (TypeScript)}
+
+\begin{lstlisting}[language=]
+export interface LessonProgress {
+  moduleSlug: string;
+  lessonSlug: string;
+  status: "not_started" | "in_progress" | "completed";
+  score?: number;
+  completedAt?: string;
+}
+
+export interface ProgressRepository {
+  getTotalPercent(courseSlug: string): Promise<number>;
+  getModuleProgress(moduleSlug: string): Promise<ModuleProgress>;
+  getLessonProgress(moduleSlug: string, lessonSlug: string): Promise<LessonProgress>;
+  markLessonComplete(moduleSlug: string, lessonSlug: string, score?: number): Promise<void>;
+  submitQuizAttempt(moduleSlug: string, lessonSlug: string, answers: Record<string, string>): Promise<QuizResult>;
+}
+\end{lstlisting}
+
+Las paginas server en \texttt{app/aprender/} inyectan \texttt{progressRepository} del usuario autenticado; en desarrollo puede existir un mock que devuelve 0\%.
+
+% ---------------------------------------------------------------------------
+\section{Seguridad}
+% ---------------------------------------------------------------------------
+
+\subsection{Almacenamiento de contrasenas}
+
+\begin{itemize}[noitemsep]
+  \item Argon2id con salt unico por usuario (incluido en el hash).
+  \item Prohibido: MD5, SHA1, SHA256 sin salt, contrasenas en logs o Sentry.
+  \item Comparacion en tiempo constante para evitar timing attacks.
+\end{itemize}
+
+\subsection{Proteccion de API}
+
+\begin{table}[h]
+  \centering
+  \small
+  \begin{tabular}{@{}lp{8.5cm}@{}}
+    \toprule
+    \textbf{Amenaza} & \textbf{Mitigacion} \\
+    \midrule
+    Fuerza bruta login & Rate limit: 5 intentos / 15 min por IP + email \\
+    CSRF & SameSite cookies + token CSRF en formularios POST \\
+    SQL injection & ORM parametrizado (Drizzle/Prisma); nunca concatenar SQL \\
+    XSS robo de session & HttpOnly cookie; sanitizar HTML en contenido usuario \\
+    IDOR (ver progreso ajeno) & Filtrar siempre por \texttt{session.user.id} en queries \\
+    Exfiltracion examen & Validar respuestas solo en servidor; no enviar \texttt{correctOptionId} al cliente durante el examen \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Datos minimos (privacidad)}
+
+Guardar solo: email, nombre, progreso academico y timestamps. No recopilar datos innecesarios. Permitir eliminacion de cuenta (GDPR-style) con \texttt{ON DELETE CASCADE} en tablas hijas.
+
+% ---------------------------------------------------------------------------
+\section{Integracion con el frontend actual}
+% ---------------------------------------------------------------------------
+
+\subsection{Cambios previstos en el repositorio}
+
+\begin{enumerate}[noitemsep]
+  \item Crear \texttt{middleware.ts} en raiz con matcher \texttt{/aprender/*}.
+  \item Crear \texttt{app/login/page.tsx} y \texttt{app/register/page.tsx} (fuera de Aprender).
+  \item Anadir \texttt{lib/auth/} (config Auth.js) y \texttt{lib/db/} (schema + cliente).
+  \item Implementar \texttt{lib/learn/progress-repository.ts} con version API.
+  \item Sustituir \texttt{getProgressTotal()} mock por \texttt{progressRepository.getTotalPercent()}.
+  \item Componentes client (quiz, simulacro): llamar API al enviar en lugar de estado local puro.
+\end{enumerate}
+
+\subsection{Rutas que no cambian}
+
+Home, Nosotros, nav y footer siguen sin \texttt{useSession}. El boton Aprender del menu lleva a \texttt{/aprender}; si no hay session, el middleware redirige a login.
+
+\subsection{Contenido del curso}
+
+El mock \texttt{mock-course.ts} puede migrarse gradualmente:
+
+\begin{itemize}[noitemsep]
+  \item \textbf{Fase 1:} Contenido sigue en repo; solo progreso en DB.
+  \item \textbf{Fase 2:} Modulos/lecciones en DB o headless CMS (Sanity, Contentful).
+  \item \textbf{Fase 3:} Panel admin para editores del club (fuera de alcance inicial).
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{Flujos de usuario detallados}
+% ---------------------------------------------------------------------------
+
+\subsection{Completar una leccion quiz}
+
+\begin{enumerate}[noitemsep]
+  \item Usuario autenticado abre leccion quiz (Server Component carga contenido sin respuestas correctas expuestas en HTML si es posible).
+  \item Client envia \texttt{POST /api/learn/quiz/[module]/[lesson]} con \texttt{\{ answers \}}.
+  \item Servidor carga preguntas desde \texttt{courseRepository}, calcula score, persiste en \texttt{quiz\_attempts} y actualiza \texttt{lesson\_progress}.
+  \item Servidor recalcula \texttt{module\_progress} y devuelve \texttt{\{ score, passed, explanation per question \}}.
+  \item UI muestra feedback; barra de progreso del roadmap se actualiza.
+\end{enumerate}
+
+\subsection{Simulacro CLF}
+
+\begin{enumerate}[noitemsep]
+  \item \texttt{POST /api/learn/exam} con accion \texttt{start}: servidor registra \texttt{started\_at}, devuelve preguntas \textbf{sin} \texttt{correctOptionId}.
+  \item Usuario completa examen; \texttt{POST} con accion \texttt{submit} y respuestas.
+  \item Servidor valida tiempo maximo (\texttt{durationMin}), calcula nota, guarda \texttt{exam\_attempts}.
+  \item Resultado mostrado en \texttt{ExamSimulator.tsx}; historial disponible en perfil futuro.
+\end{enumerate}
+
+% ---------------------------------------------------------------------------
+\section{Plan de implementacion por fases}
+% ---------------------------------------------------------------------------
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{@{}clp{6.5cm}@{}}
+    \toprule
+    \textbf{Fase} & \textbf{Nombre} & \textbf{Entregables} \\
+    \midrule
+    0 & Preparacion & PostgreSQL, migraciones, \texttt{AUTH\_SECRET}, Auth.js basico \\
+    1 & Auth + middleware & Login, registro, proteccion \texttt{/aprender/*} \\
+    2 & Progreso lecciones & \texttt{lesson\_progress}, API PATCH, UI roadmap \\
+    3 & Quizzes & Validacion servidor, intentos, score \\
+    4 & Simulacro & Examen timed, historial, anti-trampa basica \\
+    5 & Pulido & Verificacion email, OAuth, rate limit, tests e2e \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Cada fase debe mantener el build verde y no romper rutas publicas.
+
+% ---------------------------------------------------------------------------
+\section{Hosting y operaciones}
+% ---------------------------------------------------------------------------
+
+\begin{itemize}[noitemsep]
+  \item \textbf{Vercel} para Next.js (ya configurado).
+  \item \textbf{Neon}, \textbf{Supabase} o \textbf{RDS} para PostgreSQL managed.
+  \item Backups automaticos diarios de la base de datos.
+  \item Logs de auth sin contrasenas; alertas en fallos 5xx de \texttt{/api/learn/*}.
+  \item SSL terminado en Vercel (HTTPS obligatorio).
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{Resumen}
+% ---------------------------------------------------------------------------
+
+\begin{itemize}
+  \item El backend es \textbf{opcional para el sitio publico}; solo Aprender requiere identidad.
+  \item Usuarios y progreso viven en \textbf{PostgreSQL} con ORM y migraciones versionadas.
+  \item Contrasenas con \textbf{Argon2id}; sesiones en cookies \textbf{HttpOnly}.
+  \item \textbf{ProgressRepository} separado de \texttt{CourseRepository}, alineado con SOLID.
+  \item Middleware en \texttt{/aprender/*} fuerza login; \texttt{callbackUrl} devuelve al usuario a su destino.
+  \item APIs validan permisos por \texttt{userId} de session; nunca confiar en IDs enviados por el cliente.
+\end{itemize}
+
+\vfill
+\begin{center}
+  \small
+  AWS Student Builder Group UNAM --- Diseno backend modulo Aprender.\\
+  Estado del codigo: mock local. Este PDF es la especificacion objetivo.
+\end{center}
+
+\end{document}

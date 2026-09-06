@@ -1,65 +1,24 @@
 "use client";
 
 import CardNav from "./CardNav";
+import { SITE_NAV_BRAND, SITE_NAV_ITEMS } from "@/lib/site/nav-config";
 
-const NAV_ITEMS = [
-  {
-    label: "Inicio",
-    bgColor: "#ff9900",
-    textColor: "#232f3e",
-    links: [{ label: "Hero", href: "/", ariaLabel: "Ir al inicio" }],
-  },
-  {
-    label: "Nosotros",
-    bgColor: "#ff57ea",
-    textColor: "#ffffff",
-    links: [
-      {
-        label: "Comunidad",
-        href: "/#nosotros",
-        ariaLabel: "Ir a la sección nosotros",
-      },
-    ],
-  },
-  {
-    label: "Recursos",
-    bgColor: "#03e582",
-    textColor: "#232f3e",
-    links: [
-      {
-        label: "Aprender",
-        href: "/aprender",
-        ariaLabel: "Ir a la página Aprender",
-      },
-      {
-        label: "AWS Builder Center",
-        href: "https://builder.aws.com/",
-        ariaLabel: "Abrir AWS Builder Center",
-      },
-      {
-        label: "Contacto",
-        href: "mailto:carrada@ciencias.unam.mx",
-        ariaLabel: "Enviar correo de contacto",
-      },
-    ],
-  },
-];
-
+/** Wrapper de marca: inyecta configuracion del sitio en CardNav generico. */
 export default function SiteCardNav() {
   return (
     <CardNav
-      logo="/AWS%20Student%20Builder%20Group-Icon_Blu.svg"
-      logoAlt="AWS Student Builder Group UNAM"
-      logoTitle="AWS Student Builder Group"
-      logoHref="/"
-      items={NAV_ITEMS}
-      baseColor="#151d25"
-      menuColor="#ffffff"
-      buttonText="Aprender"
-      buttonHref="/aprender"
-      buttonBgColor="#42b4ff"
-      buttonTextColor="#232f3e"
-      ease="power3.out"
+      logo={SITE_NAV_BRAND.logo}
+      logoAlt={SITE_NAV_BRAND.logoAlt}
+      logoTitle={SITE_NAV_BRAND.logoTitle}
+      logoHref={SITE_NAV_BRAND.logoHref}
+      items={SITE_NAV_ITEMS}
+      baseColor={SITE_NAV_BRAND.baseColor}
+      menuColor={SITE_NAV_BRAND.menuColor}
+      buttonText={SITE_NAV_BRAND.buttonText}
+      buttonHref={SITE_NAV_BRAND.buttonHref}
+      buttonBgColor={SITE_NAV_BRAND.buttonBgColor}
+      buttonTextColor={SITE_NAV_BRAND.buttonTextColor}
+      ease={SITE_NAV_BRAND.ease}
     />
   );
 }

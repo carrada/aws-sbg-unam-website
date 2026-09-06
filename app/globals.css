@@ -13,13 +13,17 @@
   --color-foreground: var(--foreground);
   --color-aws-orange: var(--aws-orange);
   --color-aws-dark: var(--aws-dark);
-  --font-sans: var(--font-amazon-ember);
-  --font-mono: var(--font-amazon-ember);
+  --font-sans: var(--font-amazon-ember-duospace);
+  --font-mono: var(--font-amazon-ember-duospace);
   --font-display: var(--font-amazon-ember-display);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-amazon-ember), Arial, Helvetica, sans-serif;
+  font-family: var(--font-amazon-ember-duospace), "Courier New", monospace;
+}
+
+.font-display {
+  font-family: var(--font-amazon-ember-display), Arial, Helvetica, sans-serif;
 }

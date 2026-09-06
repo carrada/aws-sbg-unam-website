@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import PathFinderLoader from "./PathFinderLoader";
+import { useBodyScrollLock } from "@/lib/hooks/useBodyScrollLock";
 
 const MIN_DISPLAY_MS = 1100;
 const FADE_OUT_MS = 500;
@@ -9,11 +10,14 @@ const MAX_DISPLAY_MS = 9000;
 
 type LoaderPhase = "loading" | "exiting" | "hidden";
 
+/** Overlay de carga inicial con animacion PathFinder. */
 export default function SiteLoader() {
   const [phase, setPhase] = useState<LoaderPhase>("loading");
   const startedAtRef = useRef(Date.now());
   const finishTimerRef = useRef<number | null>(null);
   const hasFinishedRef = useRef(false);
+
+  useBodyScrollLock(phase !== "hidden");
 
   const finishLoader = useCallback(() => {
     if (hasFinishedRef.current) return;
@@ -36,24 +40,10 @@ export default function SiteLoader() {
   }, [finishLoader]);
 
   useEffect(() => {
-    if (phase === "hidden") {
-      document.body.style.overflow = "";
-      return;
-    }
-
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [phase]);
-
-  useEffect(() => {
     if (phase !== "exiting") return;
 
     const timer = window.setTimeout(() => {
       setPhase("hidden");
-      document.body.style.overflow = "";
     }, FADE_OUT_MS);
 
     return () => window.clearTimeout(timer);
